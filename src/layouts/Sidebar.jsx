@@ -38,7 +38,7 @@ export const Sidebar = ({ onCloseMobile }) => {
   const currentOrg = organizations.find((o) => o._id === currentOrgId);
 
   return (
-    <aside className="h-full w-64 shrink-0 overflow-x-hidden bg-navy-sidebar border-r border-navy-border flex flex-col justify-between text-text-main select-none">
+    <aside className="h-full min-h-0 w-64 shrink-0 overflow-x-hidden bg-navy-sidebar border-r border-navy-border flex flex-col justify-between text-text-main select-none">
       {/* Top Header & Navigation */}
       <div className="flex flex-col flex-1 min-h-0">
         {/* Brand Bar */}
@@ -170,7 +170,7 @@ export const Sidebar = ({ onCloseMobile }) => {
         </div>
 
         {/* Main Navigation Links */}
-        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 space-y-1 custom-scrollbar">
+        <nav className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 space-y-1 custom-scrollbar">
           <div className="eyebrow px-2.5 py-1">
             Navigation
           </div>

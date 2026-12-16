@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { MessageCircle } from "lucide-react";
 import { useBoard } from "../../hooks/useBoard";
 import { useBoardChat } from "../../hooks/useBoardChat";
@@ -6,9 +6,14 @@ import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
 
-const BoardChat = ({ boardId, boardTitle, assistantOpen = false }) => {
+const BoardChat = ({
+  boardId,
+  boardTitle,
+  isOpen,
+  assistantOpen = false,
+  onOpenChange,
+}) => {
   const { activeUsers } = useBoard();
-  const [isOpen, setIsOpen] = useState(false);
   const panelRef = useRef(null);
   const toggleRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -46,13 +51,13 @@ const BoardChat = ({ boardId, boardTitle, assistantOpen = false }) => {
 
   const toggleChat = () => {
     if (!isOpen) clearUnread();
-    setIsOpen((open) => !open);
+    onOpenChange(!isOpen);
   };
 
   const closeChat = useCallback(() => {
-    setIsOpen(false);
+    onOpenChange(false);
     toggleRef.current?.focus();
-  }, []);
+  }, [onOpenChange]);
 
   useEffect(() => {
     if (!isOpen) return;

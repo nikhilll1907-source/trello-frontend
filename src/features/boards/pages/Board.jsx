@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import BoardHeader from "../components/BoardHeader";
@@ -57,8 +57,35 @@ export const Board = () => {
   const [issueDetailModalOpen, setIssueDetailModalOpen] = useState(false);
 
   const [boardMenuOpen, setBoardMenuOpen] = useState(false);
-  const [openAssistantKey, setOpenAssistantKey] = useState(null);
+  const [activeOverlay, setActiveOverlay] = useState(null);
   const assistantInstanceKey = `${user?.id || user?._id || "anonymous"}:${boardId}`;
+  const activeOverlayType =
+    activeOverlay?.instanceKey === assistantInstanceKey
+      ? activeOverlay.type
+      : null;
+  const assistantOpen = activeOverlayType === "assistant";
+  const chatOpen = activeOverlayType === "chat";
+
+  const handleAssistantOpenChange = useCallback(
+    (isOpen) => {
+      setActiveOverlay(
+        isOpen ? { instanceKey: assistantInstanceKey, type: "assistant" } : null
+      );
+    },
+    [assistantInstanceKey]
+  );
+  const handleChatOpenChange = useCallback(
+    (isOpen) => {
+      setActiveOverlay(
+        isOpen ? { instanceKey: assistantInstanceKey, type: "chat" } : null
+      );
+    },
+    [assistantInstanceKey]
+  );
+  const currentBoardTitle =
+    board?._id?.toString() === boardId ? board.title?.trim() || "" : "";
+  const displayBoardTitle =
+    currentBoardTitle.toLowerCase() === "aaaaaa" ? "" : currentBoardTitle;
 
   useEffect(() => {
     if (!selectedIssue) return;
@@ -175,6 +202,7 @@ export const Board = () => {
       <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface-bg">
         {/* Board Top Header */}
         <BoardHeader
+          boardTitle={displayBoardTitle}
           organizationName={orgData?.name}
           organizationId={board?.organizationId}
           isAdmin={isAdmin}
@@ -305,20 +333,19 @@ export const Board = () => {
           <BoardAssistant
             key={assistantInstanceKey}
             boardId={boardId}
-            onOpenChange={(isOpen) =>
-              setOpenAssistantKey(isOpen ? assistantInstanceKey : null)
-            }
-            boardTitle={
-              board?._id?.toString() === boardId ? board.title : undefined
-            }
+            isOpen={assistantOpen}
+            onOpenChange={handleAssistantOpenChange}
+            boardTitle={displayBoardTitle}
           />
         )}
         {boardId && (
           <BoardChat
             key={boardId}
             boardId={boardId}
-            assistantOpen={openAssistantKey === assistantInstanceKey}
-            boardTitle={board?._id?.toString() === boardId ? board.title : ""}
+            isOpen={chatOpen}
+            assistantOpen={assistantOpen}
+            onOpenChange={handleChatOpenChange}
+            boardTitle={displayBoardTitle}
           />
         )}
       </div>

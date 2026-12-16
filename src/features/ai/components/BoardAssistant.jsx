@@ -67,8 +67,12 @@ const promptCategories = [
   },
 ];
 
-export const BoardAssistant = ({ boardId, boardTitle, onOpenChange }) => {
-  const [open, setOpen] = useState(false);
+export const BoardAssistant = ({
+  boardId,
+  boardTitle,
+  isOpen,
+  onOpenChange,
+}) => {
   const [hasOpened, setHasOpened] = useState(false);
   const [activeTab, setActiveTab] = useState("chat");
   const [actionsRefreshTrigger, setActionsRefreshTrigger] = useState(0);
@@ -95,8 +99,8 @@ export const BoardAssistant = ({ boardId, boardTitle, onOpenChange }) => {
   const shouldFollowMessagesRef = useRef(true);
   const previousChatActiveRef = useRef(false);
   const previousHistoryLoadedRef = useRef(false);
-  const assistantVisible = open;
-  const launcherVisible = !open;
+  const assistantVisible = isOpen;
+  const launcherVisible = !isOpen;
   const normalizedBoardTitle =
     typeof boardTitle === "string" ? boardTitle.trim() : "";
   const assistantSubtitle =
@@ -183,10 +187,7 @@ export const BoardAssistant = ({ boardId, boardTitle, onOpenChange }) => {
         </div>
         <button
           type="button"
-          onClick={() => {
-            setOpen(false);
-            onOpenChange?.(false);
-          }}
+          onClick={() => onOpenChange(false)}
           className="ml-2 shrink-0 rounded-lg p-2 text-text-secondary transition hover:bg-navy-elevated hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Close assistant"
         >
@@ -540,8 +541,7 @@ export const BoardAssistant = ({ boardId, boardTitle, onOpenChange }) => {
       <button
         type="button"
         onClick={() => {
-          setOpen(true);
-          onOpenChange?.(true);
+          onOpenChange(true);
           setHasOpened(true);
           loadHistory();
         }}

@@ -5,6 +5,7 @@ import Button from "../../../ui/Button";
 import { useBoard } from "../hooks/useBoard";
 
 export const BoardHeader = ({
+  boardTitle,
   organizationName,
   organizationId,
   isAdmin = false,
@@ -17,7 +18,11 @@ export const BoardHeader = ({
     return new Set((activeUsers || []).map((u) => u.id || u._id)).size;
   }, [activeUsers]);
   const description = board?.description?.trim();
-  const title = board?.title?.trim().toLocaleLowerCase() || "";
+  const rawTitle = boardTitle ?? board?.title?.trim() ?? "";
+  const visibleTitle =
+    rawTitle.toLocaleLowerCase() === "aaaaaa" ? "" : rawTitle;
+  const title = visibleTitle.toLocaleLowerCase();
+  const titleLabel = visibleTitle || (board ? "Untitled board" : "Loading board...");
   const hasDistinctDescription =
     Boolean(description) && description.toLocaleLowerCase() !== title;
 
@@ -41,12 +46,12 @@ export const BoardHeader = ({
               {organizationName || "Organization"}
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-text-main">{board?.title || "Board"}</span>
+            <span className="text-text-main">{titleLabel}</span>
           </div>
 
           <div className="min-w-0">
             <h1 className="truncate text-xl sm:text-2xl font-extrabold text-text-main tracking-tight">
-              {board?.title || "Loading board..."}
+              {titleLabel}
             </h1>
             {hasDistinctDescription && (
               <p className="mt-1 max-w-2xl truncate text-xs leading-relaxed text-text-secondary">

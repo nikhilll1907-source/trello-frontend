@@ -27,7 +27,7 @@ const MessageItem = ({
           </p>
         )}
         <div
-          className={`inline-flex w-fit min-w-12 max-w-full rounded-2xl px-3 py-1.5 ${
+          className={`inline-flex w-fit min-w-12 max-w-full break-words [overflow-wrap:anywhere] rounded-2xl px-3 py-1.5 ${
             isOwnMessage
               ? `bg-primary text-white ${
                   isGrouped ? "rounded-tr-md" : "rounded-tr-2xl"
@@ -37,7 +37,7 @@ const MessageItem = ({
                 } ${isLastInStreak ? "rounded-bl-sm" : "rounded-bl-2xl"}`
           }`}
         >
-          <p className="min-w-0 max-w-full whitespace-pre-wrap break-words text-[13px] leading-relaxed">
+          <p className="min-w-0 max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[13px] leading-relaxed">
             {message.content}
           </p>
         </div>
