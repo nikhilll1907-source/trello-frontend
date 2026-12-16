@@ -54,12 +54,12 @@ const MessageList = ({
     <div
       ref={listRef}
       onScroll={handleScroll}
-      className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 custom-scrollbar"
+      className="min-h-0 flex-1 overflow-y-auto px-4 py-4 custom-scrollbar"
       aria-live="polite"
       aria-label="Board chat messages"
     >
       {loadingOlder && (
-        <div className="flex items-center justify-center gap-2 pb-1 text-xs text-text-secondary">
+        <div className="mb-3 flex items-center justify-center gap-2 text-xs text-text-secondary">
           <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
           Loading older messages
         </div>
@@ -87,15 +87,29 @@ const MessageList = ({
           </p>
         </div>
       ) : (
-        messages.map((message) => (
-          <MessageItem
-            key={message._id}
-            message={message}
-            isOwnMessage={
-              String(message.sender?.id) === String(currentUserId)
-            }
-          />
-        ))
+        messages.map((message, index) => {
+          const senderId =
+            message.sender?.id || message.senderId || `message-${message._id}`;
+          const previousMessage = messages[index - 1];
+          const previousSenderId = previousMessage
+            ? previousMessage.sender?.id ||
+              previousMessage.senderId ||
+              `message-${previousMessage._id}`
+            : null;
+          const isGrouped =
+            previousMessage &&
+            String(senderId) === String(previousSenderId);
+
+          return (
+            <MessageItem
+              key={message._id}
+              message={message}
+              isOwnMessage={String(senderId) === String(currentUserId)}
+              showSenderName={!isGrouped}
+              isGrouped={Boolean(isGrouped)}
+            />
+          );
+        })
       )}
     </div>
   );

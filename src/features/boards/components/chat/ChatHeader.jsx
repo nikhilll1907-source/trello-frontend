@@ -18,7 +18,7 @@ const ChatHeader = ({
           : "Disconnected";
 
   return (
-    <header className="flex items-center justify-between border-b border-navy-border px-4 py-3">
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-navy-border px-4 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-accent">
           <MessageCircle className="h-4 w-4" />
@@ -30,25 +30,33 @@ const ChatHeader = ({
           </p>
         </div>
       </div>
-      <div className="ml-2 flex shrink-0 items-center gap-2 text-[11px] text-text-secondary">
+      <div className="flex shrink-0 items-center gap-2.5 text-[11px] text-text-secondary">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              status === "connected"
+                ? "bg-emerald-400"
+                : status === "connecting"
+                  ? "animate-pulse bg-amber-400"
+                  : "bg-slate-500"
+            }`}
+            aria-hidden="true"
+          />
+          <span className="max-[360px]:sr-only">{connectionLabel}</span>
+        </span>
         <span
-          className={`h-2 w-2 rounded-full ${
-            status === "connected"
-              ? "bg-emerald-400"
-              : status === "connecting"
-                ? "animate-pulse bg-amber-400"
-                : "bg-slate-500"
-          }`}
-          aria-hidden="true"
-        />
-        <span className="hidden sm:inline">{connectionLabel}</span>
-        <Users className="ml-1 h-3.5 w-3.5" />
-        <span>{activeCount}</span>
+          className="inline-flex items-center gap-1 whitespace-nowrap"
+          aria-label={`${activeCount} online`}
+          title={`${activeCount} online`}
+        >
+          <Users className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{activeCount}</span>
+        </span>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="ml-1 rounded-md p-1.5 text-text-secondary transition-colors hover:bg-navy-hover hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="ml-0.5 rounded-md p-1.5 text-text-secondary transition-colors hover:bg-navy-hover hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           aria-label="Close board chat"
         >
           <X className="h-4 w-4" />

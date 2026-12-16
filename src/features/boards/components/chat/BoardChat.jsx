@@ -83,7 +83,13 @@ const BoardChat = ({ boardId, boardTitle }) => {
         }
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="fixed bottom-20 right-4 z-[55] flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-accent text-white shadow-xl shadow-black/40 transition duration-200 hover:scale-105 hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0E] active:scale-95"
+        aria-hidden={isOpen}
+        inert={isOpen}
+        className={`fixed bottom-20 right-4 z-[55] flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-accent text-white shadow-xl shadow-black/40 transition duration-200 hover:scale-105 hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0E] active:scale-95 sm:right-6 ${
+          isOpen
+            ? "pointer-events-none scale-90 opacity-0"
+            : "pointer-events-auto scale-100 opacity-100"
+        }`}
       >
         <MessageCircle className="h-6 w-6" aria-hidden="true" />
         {unreadCount > 0 && !isOpen && (
@@ -106,7 +112,7 @@ const BoardChat = ({ boardId, boardTitle }) => {
         aria-hidden={!isOpen}
         inert={!isOpen}
         onClick={(event) => event.stopPropagation()}
-        className={`fixed bottom-36 right-4 z-[60] flex h-[min(620px,calc(100dvh-11rem))] min-h-80 w-[min(420px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-navy-border bg-navy-card shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 ease-out max-[639px]:inset-0 max-[639px]:h-[100dvh] max-[639px]:min-h-0 max-[639px]:w-full max-[639px]:rounded-none ${
+        className={`fixed bottom-36 right-4 z-[60] flex h-[min(620px,calc(100dvh-11rem))] min-h-80 w-[min(420px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-navy-border bg-navy-card shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 ease-out sm:right-6 max-[639px]:inset-0 max-[639px]:h-[100dvh] max-[639px]:min-h-0 max-[639px]:w-full max-[639px]:rounded-none ${
           isOpen
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-3 scale-[0.98] opacity-0"

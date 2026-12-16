@@ -18,11 +18,11 @@ export const BoardHeader = ({
   }, [activeUsers]);
 
   return (
-    <div className="bg-navy-bg border-b border-navy-border px-4 sm:px-6 py-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="min-w-0 bg-navy-bg border-b border-navy-border px-4 sm:px-6 py-3 sm:py-4">
+      <div className="flex min-w-0 flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Left: Breadcrumb & Title */}
-        <div>
-            <div className="flex items-center gap-1.5 text-[11px] text-text-muted font-medium mb-2">
+        <div className="min-w-0">
+            <div className="mb-2 flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] text-text-muted font-medium">
             <Link
               to="/dashboard"
               className="hover:text-text-main transition-colors"
@@ -40,20 +40,20 @@ export const BoardHeader = ({
             <span className="text-text-main">{board?.title || "Board"}</span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-text-main tracking-tight">
+          <div className="min-w-0">
+            <h1 className="truncate text-xl sm:text-2xl font-extrabold text-text-main tracking-tight">
               {board?.title || "Loading board..."}
             </h1>
             {board?.description && (
-              <span className="hidden md:inline-block text-xs text-text-secondary border-l border-surface-border pl-3 max-w-md truncate">
+              <p className="mt-1 max-w-2xl truncate text-xs leading-relaxed text-text-secondary">
                 {board.description}
-              </span>
+              </p>
             )}
           </div>
         </div>
 
         {/* Right: Active Users, Add Section, Board Menu */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
           {/* Active Users Button */}
           <button
             onClick={() => setShowActiveUsersModal(true)}

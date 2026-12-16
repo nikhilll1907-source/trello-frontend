@@ -170,7 +170,7 @@ export const Board = () => {
 
   return (
     <DashboardLayout fullWidth>
-      <div className="flex flex-col h-[calc(100vh-65px)] overflow-hidden bg-surface-bg">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface-bg">
         {/* Board Top Header */}
         <BoardHeader
           organizationName={orgData?.name}
@@ -182,7 +182,11 @@ export const Board = () => {
 
         {/* Board Canvas */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-          <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden p-4 sm:p-6 custom-scrollbar bg-navy-bg">
+          <div
+            tabIndex={0}
+            aria-label="Board columns"
+            className="board-columns-scroll min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden px-4 pt-4 sm:px-6 sm:pt-6 bg-navy-bg"
+          >
             {sections.length === 0 ? (
               <div className="h-full flex items-center justify-center">
                 <EmptyState
@@ -199,7 +203,7 @@ export const Board = () => {
                 />
               </div>
             ) : (
-              <div className="flex items-start gap-5 h-full pb-4">
+              <div className="flex min-w-max items-start gap-4 h-full">
                 {sections.map((section) => (
                   <Section
                     key={section._id}

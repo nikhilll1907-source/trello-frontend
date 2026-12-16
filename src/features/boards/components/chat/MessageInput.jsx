@@ -11,6 +11,7 @@ const MessageInput = ({
 }) => {
   const [content, setContent] = useState("");
   const trimmedContent = content.trim();
+  const showCharacterCount = content.length >= MAX_LENGTH * 0.8;
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -63,8 +64,13 @@ const MessageInput = ({
             disabled={!canSend}
             className="input-dark min-h-[58px] resize-none"
           />
-          <p className="mt-1 text-right text-[10px] text-text-secondary">
-            {content.length}/{MAX_LENGTH} · Enter to send
+          <p className="mt-1 flex justify-between text-[10px] text-text-secondary">
+            <span>Enter to send · Shift+Enter for newline</span>
+            {showCharacterCount && (
+              <span className="ml-2 shrink-0 tabular-nums">
+                {content.length}/{MAX_LENGTH}
+              </span>
+            )}
           </p>
         </div>
         <button

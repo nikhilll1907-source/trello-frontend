@@ -50,7 +50,7 @@ export const Section = ({
   };
 
   return (
-    <div className="w-[300px] sm:w-80 shrink-0 bg-navy-card border border-navy-border rounded-lg flex flex-col max-h-[calc(100vh-170px)]">
+    <div className="flex h-full min-h-0 w-[min(300px,calc(100vw-2rem))] shrink-0 flex-col rounded-lg border border-navy-border bg-navy-card sm:w-80">
       {/* Section Header */}
       <div className="p-3 pb-2 flex items-center justify-between gap-2 border-b border-navy-border">
         {isEditingTitle ? (

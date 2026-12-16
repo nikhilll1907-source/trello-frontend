@@ -38,20 +38,20 @@ export const Sidebar = ({ onCloseMobile }) => {
   const currentOrg = organizations.find((o) => o._id === currentOrgId);
 
   return (
-    <aside className="w-64 h-full bg-navy-sidebar border-r border-navy-border flex flex-col justify-between text-text-main select-none">
+    <aside className="h-full w-64 shrink-0 overflow-x-hidden bg-navy-sidebar border-r border-navy-border flex flex-col justify-between text-text-main select-none">
       {/* Top Header & Navigation */}
       <div className="flex flex-col flex-1 min-h-0">
         {/* Brand Bar */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-navy-border">
+        <div className="h-16 min-w-0 px-4 flex items-center justify-between gap-2 border-b border-navy-border">
           <Link
             to="/dashboard"
             onClick={onCloseMobile}
-            className="flex items-center gap-2.5 group"
+            className="flex min-w-0 flex-1 items-center gap-2.5 group"
           >
             <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-white group-hover:bg-primary-hover transition-colors">
               <Kanban className="w-4 h-4" />
             </div>
-            <div className="flex flex-col">
+            <div className="flex min-w-0 flex-col">
                 <span className="font-extrabold text-sm tracking-tight text-text-main leading-none">
                 Trellis
               </span>
@@ -73,7 +73,7 @@ export const Sidebar = ({ onCloseMobile }) => {
         </div>
 
         {/* Organization Switcher Dropdown */}
-        <div className="p-3 border-b border-navy-border relative">
+        <div className="relative min-w-0 p-3 border-b border-navy-border">
           <label className="eyebrow block mb-1.5 px-1">
             Workspace
           </label>
@@ -81,7 +81,7 @@ export const Sidebar = ({ onCloseMobile }) => {
             onClick={() => setOrgDropdownOpen(!orgDropdownOpen)}
             className="w-full px-2.5 py-2 bg-navy-card hover:bg-navy-elevated border border-navy-border rounded-md flex items-center justify-between text-left transition-colors cursor-pointer"
           >
-            <div className="flex items-center gap-2 truncate">
+            <div className="flex min-w-0 items-center gap-2">
                <div className="w-5 h-5 rounded bg-primary/15 text-primary border border-primary/30 flex items-center justify-center text-[10px] font-bold">
                 {currentOrg?.name ? currentOrg.name.slice(0, 1).toUpperCase() : "O"}
               </div>
@@ -142,8 +142,8 @@ export const Sidebar = ({ onCloseMobile }) => {
         </div>
 
         {/* Quick Search Shortcut */}
-        <div className="px-3 pt-4">
-          <div className="relative">
+        <div className="min-w-0 px-3 pt-4">
+          <div className="relative min-w-0">
             <Search className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -161,7 +161,7 @@ export const Sidebar = ({ onCloseMobile }) => {
                   onCloseMobile?.();
                 }
               }}
-              className="w-full bg-navy-card border border-navy-border rounded-md pl-8 pr-7 py-2 text-xs text-text-main placeholder:text-text-muted focus:outline-none focus:border-primary transition-all"
+              className="block min-w-0 w-full max-w-full bg-navy-card border border-navy-border rounded-md pl-8 pr-8 py-2 text-xs text-text-main placeholder:text-text-muted focus:outline-none focus:border-primary transition-all"
             />
             <span className="text-[10px] text-text-muted border border-navy-border rounded px-1 absolute right-2 top-1/2 -translate-y-1/2">
               <Command className="h-2.5 w-2.5" />
@@ -221,8 +221,8 @@ export const Sidebar = ({ onCloseMobile }) => {
       </div>
 
       {/* Profile & Footer */}
-      <div className="p-3 border-t border-navy-border bg-navy-sidebar">
-        <div className="flex items-center justify-between p-2 rounded-md bg-navy-card border border-navy-border">
+      <div className="min-w-0 p-3 border-t border-navy-border bg-navy-sidebar">
+        <div className="flex min-w-0 items-center justify-between gap-2 p-2 rounded-md bg-navy-card border border-navy-border">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-md bg-primary/20 text-primary border border-primary/30 flex items-center justify-center font-bold text-xs shrink-0">
               {user?.name ? user.name.slice(0, 2).toUpperCase() : "U"}

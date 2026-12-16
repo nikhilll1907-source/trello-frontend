@@ -110,3 +110,11 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--color-border) / 0.22);
 }
+
+.board-columns-scroll {
+  scrollbar-width: none;
+}
+
+.board-columns-scroll::-webkit-scrollbar {
+  display: none;
+}
