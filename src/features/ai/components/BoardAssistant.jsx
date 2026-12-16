@@ -15,7 +15,6 @@ import {
   LoaderCircle,
   MessageSquare,
   MessagesSquare,
-  Minus,
   RotateCcw,
   Search,
   Send,
@@ -70,7 +69,6 @@ const promptCategories = [
 
 export const BoardAssistant = ({ boardId, boardTitle }) => {
   const [open, setOpen] = useState(false);
-  const [minimized, setMinimized] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [activeTab, setActiveTab] = useState("chat");
   const [actionsRefreshTrigger, setActionsRefreshTrigger] = useState(0);
@@ -97,8 +95,8 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
   const shouldFollowMessagesRef = useRef(true);
   const previousChatActiveRef = useRef(false);
   const previousHistoryLoadedRef = useRef(false);
-  const assistantVisible = open && !minimized;
-  const launcherVisible = !open || minimized;
+  const assistantVisible = open;
+  const launcherVisible = !open;
 
   const scrollToLatest = useCallback((behavior = "smooth") => {
     messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
@@ -163,7 +161,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
           aria-hidden={!assistantVisible}
           inert={!assistantVisible}
         >
-      <header className="flex items-center justify-between border-b border-navy-border bg-navy-card px-4 py-3">
+      <header className="flex items-center justify-between bg-navy-sidebar px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
             <Bot className="h-5 w-5" />
@@ -173,28 +171,18 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
               AI Board Assistant
             </h2>
             <p className="truncate text-xs text-text-secondary">
-              {boardTitle || "Current board"}
+              {boardTitle || "Ask about this board"}
             </p>
           </div>
         </div>
-        <div className="ml-2 flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setMinimized(true)}
-            className="rounded-lg p-2 text-text-secondary transition hover:bg-navy-elevated hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label={minimized ? "Expand assistant" : "Minimize assistant"}
-          >
-            <Minus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="rounded-lg p-2 text-text-secondary transition hover:bg-navy-elevated hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label="Close assistant"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="ml-2 shrink-0 rounded-lg p-2 text-text-secondary transition hover:bg-navy-elevated hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label="Close assistant"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </header>
 
         <>
@@ -544,7 +532,6 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
         type="button"
         onClick={() => {
           setOpen(true);
-          setMinimized(false);
           setHasOpened(true);
           loadHistory();
         }}
@@ -553,7 +540,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none scale-90 opacity-0"
         }`}
-        aria-label={minimized ? "Restore AI Assistant" : "Open AI Board Assistant"}
+        aria-label="Open AI Board Assistant"
         aria-hidden={!launcherVisible}
         inert={!launcherVisible}
       >
