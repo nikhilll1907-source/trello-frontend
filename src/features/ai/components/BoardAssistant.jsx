@@ -67,7 +67,7 @@ const promptCategories = [
   },
 ];
 
-export const BoardAssistant = ({ boardId, boardTitle }) => {
+export const BoardAssistant = ({ boardId, boardTitle, onOpenChange }) => {
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [activeTab, setActiveTab] = useState("chat");
@@ -97,6 +97,12 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
   const previousHistoryLoadedRef = useRef(false);
   const assistantVisible = open;
   const launcherVisible = !open;
+  const normalizedBoardTitle =
+    typeof boardTitle === "string" ? boardTitle.trim() : "";
+  const assistantSubtitle =
+    normalizedBoardTitle && normalizedBoardTitle.toLowerCase() !== "aaaaaa"
+      ? normalizedBoardTitle
+      : "Ask me anything about this board";
 
   const scrollToLatest = useCallback((behavior = "smooth") => {
     messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
@@ -171,13 +177,16 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
               AI Board Assistant
             </h2>
             <p className="truncate text-xs text-text-secondary">
-              {boardTitle || "Ask about this board"}
+              {assistantSubtitle}
             </p>
           </div>
         </div>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false);
+            onOpenChange?.(false);
+          }}
           className="ml-2 shrink-0 rounded-lg p-2 text-text-secondary transition hover:bg-navy-elevated hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Close assistant"
         >
@@ -186,7 +195,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
       </header>
 
         <>
-          <div className="flex border-b border-navy-border bg-navy-card px-2 pb-0 pt-2">
+          <div className="flex gap-2 border-b border-navy-border bg-navy-card px-3 pb-0 pt-2">
             <button
               type="button"
               onClick={() => setActiveTab("chat")}
@@ -194,7 +203,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
               className={`relative flex-1 rounded-t-xl px-3 py-2 text-xs font-semibold transition ${
                 activeTab === "chat"
                   ? "relative bg-navy-bg text-text-main after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-accent"
-                  : "text-text-secondary hover:text-text-main"
+                  : "text-text-secondary hover:bg-navy-elevated hover:text-text-main"
               }`}
             >
               Chat
@@ -206,7 +215,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
               className={`relative flex-1 rounded-t-xl px-3 py-2 text-xs font-semibold transition ${
                 activeTab === "actions"
                   ? "relative bg-navy-bg text-text-main after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-accent"
-                  : "text-text-secondary hover:text-text-main"
+                  : "text-text-secondary hover:bg-navy-elevated hover:text-text-main"
               }`}
             >
               AI Actions
@@ -229,7 +238,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                       container.clientHeight <=
                     48;
                 }}
-                className="custom-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4"
+                className="custom-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
                 aria-live="polite"
               >
                 {historyLoading && (
@@ -325,7 +334,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                     className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                      className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                         message.role === "user"
                           ? "rounded-br-sm bg-primary text-white"
                           : "rounded-bl-sm bg-navy-elevated text-text-main"
@@ -337,38 +346,38 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                             remarkPlugins={[remarkGfm]}
                             components={{
                               h1: ({ children }) => (
-                                <h1 className="mb-3 mt-4 text-xl font-bold text-text-main first:mt-0">
+                                <h1 className="mb-2 mt-3 text-xl font-bold text-text-main first:mt-0">
                                   {children}
                                 </h1>
                               ),
                               h2: ({ children }) => (
-                                <h2 className="mb-2 mt-4 text-lg font-bold text-text-main first:mt-0">
+                                <h2 className="mb-1.5 mt-3 text-lg font-bold text-text-main first:mt-0">
                                   {children}
                                 </h2>
                               ),
                               h3: ({ children }) => (
-                                <h3 className="mb-2 mt-3 text-base font-bold text-text-main first:mt-0">
+                                <h3 className="mb-1.5 mt-2.5 text-base font-bold text-text-main first:mt-0">
                                   {children}
                                 </h3>
                               ),
                               p: ({ children }) => (
-                                <p className="mb-3 whitespace-pre-wrap last:mb-0">
+                                <p className="mb-2 whitespace-pre-wrap last:mb-0">
                                   {children}
                                 </p>
                               ),
                               ul: ({ children }) => (
-                                <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0">
+                                <ul className="mb-2 list-disc space-y-0.5 pl-5 last:mb-0">
                                   {children}
                                 </ul>
                               ),
                               ol: ({ children }) => (
-                                <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0">
+                                <ol className="mb-2 list-decimal space-y-0.5 pl-5 last:mb-0">
                                   {children}
                                 </ol>
                               ),
                               li: ({ children }) => <li className="pl-1">{children}</li>,
                               blockquote: ({ children }) => (
-                                <blockquote className="my-3 border-l-2 border-primary/60 pl-3 text-text-secondary">
+                                <blockquote className="my-2 border-l-2 border-primary/60 pl-3 text-text-secondary">
                                   {children}
                                 </blockquote>
                               ),
@@ -383,7 +392,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                                 </a>
                               ),
                               pre: ({ children }) => (
-                                <pre className="my-3 max-w-full overflow-x-auto rounded-lg border border-navy-border bg-[#121418] p-3 text-xs leading-relaxed">
+                                <pre className="my-2 max-w-full overflow-x-auto rounded-lg border border-navy-border bg-[#121418] p-3 text-xs leading-relaxed">
                                   {children}
                                 </pre>
                               ),
@@ -404,7 +413,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                                 );
                               },
                               table: ({ children }) => (
-                                <div className="my-3 max-w-full overflow-x-auto">
+                                <div className="my-2 max-w-full overflow-x-auto">
                                   <table className="w-full border-collapse text-left text-xs">
                                     {children}
                                   </table>
@@ -420,7 +429,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                                   {children}
                                 </td>
                               ),
-                              hr: () => <hr className="my-3 border-navy-border" />,
+                              hr: () => <hr className="my-2 border-navy-border" />,
                             }}
                           >
                             {message.content}
@@ -483,7 +492,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                     historyLoading ||
                     Boolean(historyError)
                   }
-                  className="max-h-32 min-h-11 flex-1 resize-y rounded-xl border border-navy-border bg-navy-bg px-3 py-3 text-sm text-text-main outline-none transition placeholder:text-text-muted focus:border-primary disabled:opacity-60"
+                  className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-navy-border bg-navy-bg px-3 py-3 text-sm text-text-main outline-none transition placeholder:text-text-muted focus:border-primary disabled:opacity-60"
                   aria-label="Message to AI Board Assistant"
                 />
                 <button
@@ -508,7 +517,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
                   )}
                 </button>
               </form>
-              <p className="bg-navy-card px-4 pb-3 text-[10px] text-text-muted">
+              <p className="bg-navy-card px-4 pb-3 pt-1 text-[10px] text-text-muted">
                 Proposed changes always require your approval.
               </p>
           </div>
@@ -532,6 +541,7 @@ export const BoardAssistant = ({ boardId, boardTitle }) => {
         type="button"
         onClick={() => {
           setOpen(true);
+          onOpenChange?.(true);
           setHasOpened(true);
           loadHistory();
         }}

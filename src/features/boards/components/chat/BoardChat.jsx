@@ -6,7 +6,7 @@ import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
 
-const BoardChat = ({ boardId, boardTitle }) => {
+const BoardChat = ({ boardId, boardTitle, assistantOpen = false }) => {
   const { activeUsers } = useBoard();
   const [isOpen, setIsOpen] = useState(false);
   const panelRef = useRef(null);
@@ -67,6 +67,7 @@ const BoardChat = ({ boardId, boardTitle }) => {
   }, [closeChat, isOpen]);
 
   const panelId = `board-chat-panel-${boardId}`;
+  const chatToggleVisible = !isOpen && !assistantOpen;
 
   return (
     <>
@@ -83,16 +84,16 @@ const BoardChat = ({ boardId, boardTitle }) => {
         }
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-hidden={isOpen}
-        inert={isOpen}
+        aria-hidden={!chatToggleVisible}
+        inert={!chatToggleVisible}
         className={`fixed bottom-20 right-4 z-[55] flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-accent text-white shadow-xl shadow-black/40 transition duration-200 hover:scale-105 hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0E] active:scale-95 sm:right-6 ${
-          isOpen
+          !chatToggleVisible
             ? "pointer-events-none scale-90 opacity-0"
             : "pointer-events-auto scale-100 opacity-100"
         }`}
       >
         <MessageCircle className="h-6 w-6" aria-hidden="true" />
-        {unreadCount > 0 && !isOpen && (
+        {unreadCount > 0 && chatToggleVisible && (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#0B0C0E] bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>

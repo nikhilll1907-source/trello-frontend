@@ -57,6 +57,8 @@ export const Board = () => {
   const [issueDetailModalOpen, setIssueDetailModalOpen] = useState(false);
 
   const [boardMenuOpen, setBoardMenuOpen] = useState(false);
+  const [openAssistantKey, setOpenAssistantKey] = useState(null);
+  const assistantInstanceKey = `${user?.id || user?._id || "anonymous"}:${boardId}`;
 
   useEffect(() => {
     if (!selectedIssue) return;
@@ -301,8 +303,11 @@ export const Board = () => {
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
         {boardId && (
           <BoardAssistant
-            key={`${user?.id || user?._id || "anonymous"}:${boardId}`}
+            key={assistantInstanceKey}
             boardId={boardId}
+            onOpenChange={(isOpen) =>
+              setOpenAssistantKey(isOpen ? assistantInstanceKey : null)
+            }
             boardTitle={
               board?._id?.toString() === boardId ? board.title : undefined
             }
@@ -312,6 +317,7 @@ export const Board = () => {
           <BoardChat
             key={boardId}
             boardId={boardId}
+            assistantOpen={openAssistantKey === assistantInstanceKey}
             boardTitle={board?._id?.toString() === boardId ? board.title : ""}
           />
         )}
