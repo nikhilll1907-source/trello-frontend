@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 
 const MAX_LENGTH = 5000;
+const MAX_TEXTAREA_HEIGHT = 112;
 
 const MessageInput = ({
   canSend,
@@ -10,8 +11,20 @@ const MessageInput = ({
   onClearError,
 }) => {
   const [content, setContent] = useState("");
+  const textareaRef = useRef(null);
   const trimmedContent = content.trim();
   const showCharacterCount = content.length >= MAX_LENGTH * 0.8;
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    const contentHeight = textarea.scrollHeight;
+    textarea.style.height = `${Math.min(contentHeight, MAX_TEXTAREA_HEIGHT)}px`;
+    textarea.style.overflowY =
+      contentHeight > MAX_TEXTAREA_HEIGHT ? "auto" : "hidden";
+  }, [content]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -46,8 +59,9 @@ const MessageInput = ({
             Write a message
           </label>
           <textarea
+            ref={textareaRef}
             id="board-chat-message"
-            rows={2}
+            rows={1}
             maxLength={MAX_LENGTH}
             value={content}
             onChange={(event) => {
@@ -62,7 +76,7 @@ const MessageInput = ({
             }}
             placeholder={canSend ? "Message the board…" : "Chat disconnected"}
             disabled={!canSend}
-            className="input-dark min-h-[58px] resize-none"
+            className="input-dark min-h-[42px] max-h-28 resize-none overflow-y-hidden transition-[height] duration-150 ease-out"
           />
           <p className="mt-1 flex justify-between text-[10px] text-text-secondary">
             <span>Enter to send · Shift+Enter for newline</span>

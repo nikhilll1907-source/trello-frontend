@@ -41,14 +41,16 @@ const MessageItem = ({
             {message.content}
           </p>
         </div>
-        <time
-          className={`mt-0.5 px-1 text-[10px] leading-4 ${
-            isOwnMessage ? "text-blue-100/75" : "text-text-secondary"
-          }`}
-          dateTime={message.createdAt}
-        >
-          {time}
-        </time>
+        {isLastInStreak && (
+          <time
+            className={`mt-0.5 px-1 text-[10px] leading-4 ${
+              isOwnMessage ? "text-blue-100/75" : "text-text-secondary"
+            }`}
+            dateTime={message.createdAt}
+          >
+            {time}
+          </time>
+        )}
       </div>
     </article>
   );

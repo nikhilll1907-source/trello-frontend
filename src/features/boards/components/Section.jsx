@@ -50,7 +50,7 @@ export const Section = ({
   };
 
   return (
-    <div className="flex h-full min-h-0 w-[min(300px,calc(100vw-2rem))] shrink-0 flex-col rounded-lg border border-navy-border bg-navy-card sm:w-80">
+    <div className="flex h-fit max-h-[calc(100vh-180px)] w-[min(300px,calc(100vw-2rem))] shrink-0 self-start flex-col rounded-lg border border-navy-border bg-navy-card sm:w-80">
       {/* Section Header */}
       <div className="p-3 pb-2 flex items-center justify-between gap-2 border-b border-navy-border">
         {isEditingTitle ? (
@@ -143,7 +143,7 @@ export const Section = ({
       </div>
 
       {/* Issues List Container */}
-      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pb-3 pt-4 custom-scrollbar">
+      <div className="max-h-[calc(100vh-260px)] space-y-2.5 overflow-y-auto px-3 pb-3 pt-4 custom-scrollbar">
         {issues.length === 0 ? (
             <div className="text-center py-8 text-xs text-text-muted border border-dashed border-navy-border rounded-md">
               No issues in this section

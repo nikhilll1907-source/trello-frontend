@@ -112,7 +112,7 @@ const BoardChat = ({ boardId, boardTitle }) => {
         aria-hidden={!isOpen}
         inert={!isOpen}
         onClick={(event) => event.stopPropagation()}
-        className={`fixed bottom-36 right-4 z-[60] flex h-auto max-h-[min(70dvh,620px)] min-h-[19rem] w-[min(420px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-navy-border bg-navy-card shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 ease-out sm:right-6 max-[639px]:inset-0 max-[639px]:h-[100dvh] max-[639px]:max-h-[100dvh] max-[639px]:min-h-0 max-[639px]:w-full max-[639px]:rounded-none ${
+        className={`fixed bottom-36 right-4 z-[60] flex h-auto max-h-[65dvh] min-h-[19rem] w-[min(350px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-navy-border bg-navy-card shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 ease-out sm:right-6 max-[639px]:inset-0 max-[639px]:h-[100dvh] max-[639px]:max-h-[100dvh] max-[639px]:min-h-0 max-[639px]:w-full max-[639px]:rounded-none ${
           isOpen
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-3 scale-[0.98] opacity-0"

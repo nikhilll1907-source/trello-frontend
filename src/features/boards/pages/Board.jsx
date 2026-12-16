@@ -203,7 +203,7 @@ export const Board = () => {
                 />
               </div>
             ) : (
-              <div className="flex min-w-max items-start gap-4 h-full">
+              <div className="flex min-w-max items-start gap-4">
                 {sections.map((section) => (
                   <Section
                     key={section._id}

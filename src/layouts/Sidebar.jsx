@@ -170,7 +170,7 @@ export const Sidebar = ({ onCloseMobile }) => {
         </div>
 
         {/* Main Navigation Links */}
-        <nav className="p-3 space-y-1 flex-1 overflow-y-auto custom-scrollbar">
+        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 space-y-1 custom-scrollbar">
           <div className="eyebrow px-2.5 py-1">
             Navigation
           </div>
