@@ -143,7 +143,7 @@ export const Section = ({
       </div>
 
       {/* Issues List Container */}
-      <div className="flex-1 p-3 overflow-y-auto space-y-2.5 custom-scrollbar min-h-[50px]">
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pb-3 pt-4 custom-scrollbar">
         {issues.length === 0 ? (
             <div className="text-center py-8 text-xs text-text-muted border border-dashed border-navy-border rounded-md">
               No issues in this section

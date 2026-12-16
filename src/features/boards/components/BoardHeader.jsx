@@ -16,6 +16,10 @@ export const BoardHeader = ({
   const uniqueCount = React.useMemo(() => {
     return new Set((activeUsers || []).map((u) => u.id || u._id)).size;
   }, [activeUsers]);
+  const description = board?.description?.trim();
+  const title = board?.title?.trim().toLocaleLowerCase() || "";
+  const hasDistinctDescription =
+    Boolean(description) && description.toLocaleLowerCase() !== title;
 
   return (
     <div className="min-w-0 bg-navy-bg border-b border-navy-border px-4 sm:px-6 py-3 sm:py-4">
@@ -44,9 +48,9 @@ export const BoardHeader = ({
             <h1 className="truncate text-xl sm:text-2xl font-extrabold text-text-main tracking-tight">
               {board?.title || "Loading board..."}
             </h1>
-            {board?.description && (
+            {hasDistinctDescription && (
               <p className="mt-1 max-w-2xl truncate text-xs leading-relaxed text-text-secondary">
-                {board.description}
+                {description}
               </p>
             )}
           </div>

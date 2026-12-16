@@ -5,6 +5,7 @@ const MessageItem = ({
   isOwnMessage,
   showSenderName,
   isGrouped,
+  isLastInStreak,
 }) => {
   const time = message.createdAt
     ? new Date(message.createdAt).toLocaleTimeString([], {
@@ -26,24 +27,28 @@ const MessageItem = ({
           </p>
         )}
         <div
-          className={`inline-flex w-fit min-w-14 max-w-full flex-wrap items-end gap-x-2 rounded-2xl px-3 py-2 ${
+          className={`inline-flex w-fit min-w-12 max-w-full rounded-2xl px-3 py-1.5 ${
             isOwnMessage
-              ? "rounded-br-sm bg-primary text-white"
-              : "rounded-bl-sm border border-navy-border bg-navy-elevated text-text-main"
+              ? `bg-primary text-white ${
+                  isGrouped ? "rounded-tr-md" : "rounded-tr-2xl"
+                } ${isLastInStreak ? "rounded-br-sm" : "rounded-br-2xl"}`
+              : `border border-navy-border bg-navy-elevated text-text-main ${
+                  isGrouped ? "rounded-tl-md" : "rounded-tl-2xl"
+                } ${isLastInStreak ? "rounded-bl-sm" : "rounded-bl-2xl"}`
           }`}
         >
           <p className="min-w-0 max-w-full whitespace-pre-wrap break-words text-[13px] leading-relaxed">
             {message.content}
           </p>
-          <time
-            className={`shrink-0 text-[10px] leading-4 ${
-              isOwnMessage ? "text-blue-100/75" : "text-text-secondary"
-            }`}
-            dateTime={message.createdAt}
-          >
-            {time}
-          </time>
         </div>
+        <time
+          className={`mt-0.5 px-1 text-[10px] leading-4 ${
+            isOwnMessage ? "text-blue-100/75" : "text-text-secondary"
+          }`}
+          dateTime={message.createdAt}
+        >
+          {time}
+        </time>
       </div>
     </article>
   );

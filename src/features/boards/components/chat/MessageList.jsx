@@ -2,6 +2,32 @@ import React, { useLayoutEffect, useRef } from "react";
 import { LoaderCircle, MessageSquareText } from "lucide-react";
 import MessageItem from "./MessageItem";
 
+const getSenderKey = (message) => {
+  const senderId =
+    message.sender?.id ??
+    message.sender?._id ??
+    message.senderId?._id ??
+    message.senderId;
+
+  return senderId
+    ? String(senderId)
+    : message.sender?.name
+      ? `name:${message.sender.name}`
+      : `message:${message._id}`;
+};
+
+const isSameSenderStreak = (first, second) => {
+  if (!first || !second || getSenderKey(first) !== getSenderKey(second)) {
+    return false;
+  }
+
+  const firstTime = new Date(first.createdAt).getTime();
+  const secondTime = new Date(second.createdAt).getTime();
+  const elapsed = secondTime - firstTime;
+
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= 5 * 60 * 1000;
+};
+
 const MessageList = ({
   messages,
   currentUserId,
@@ -54,7 +80,7 @@ const MessageList = ({
     <div
       ref={listRef}
       onScroll={handleScroll}
-      className="min-h-0 flex-1 overflow-y-auto px-4 py-4 custom-scrollbar"
+      className="min-h-32 flex-1 overscroll-contain overflow-y-auto px-4 py-4 custom-scrollbar max-[639px]:min-h-0"
       aria-live="polite"
       aria-label="Board chat messages"
     >
@@ -88,25 +114,19 @@ const MessageList = ({
         </div>
       ) : (
         messages.map((message, index) => {
-          const senderId =
-            message.sender?.id || message.senderId || `message-${message._id}`;
           const previousMessage = messages[index - 1];
-          const previousSenderId = previousMessage
-            ? previousMessage.sender?.id ||
-              previousMessage.senderId ||
-              `message-${previousMessage._id}`
-            : null;
-          const isGrouped =
-            previousMessage &&
-            String(senderId) === String(previousSenderId);
+          const nextMessage = messages[index + 1];
+          const isGrouped = isSameSenderStreak(previousMessage, message);
+          const isLastInStreak = !isSameSenderStreak(message, nextMessage);
 
           return (
             <MessageItem
               key={message._id}
               message={message}
-              isOwnMessage={String(senderId) === String(currentUserId)}
+              isOwnMessage={getSenderKey(message) === String(currentUserId)}
               showSenderName={!isGrouped}
               isGrouped={Boolean(isGrouped)}
+              isLastInStreak={isLastInStreak}
             />
           );
         })

@@ -185,7 +185,7 @@ export const Board = () => {
           <div
             tabIndex={0}
             aria-label="Board columns"
-            className="board-columns-scroll min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden px-4 pt-4 sm:px-6 sm:pt-6 bg-navy-bg"
+            className="board-columns-scroll min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden pl-4 pr-56 pt-4 sm:pl-6 sm:pr-60 sm:pt-6 bg-navy-bg"
           >
             {sections.length === 0 ? (
               <div className="h-full flex items-center justify-center">
