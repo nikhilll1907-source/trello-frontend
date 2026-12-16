@@ -1,14 +1,20 @@
 import React from "react";
-import { MessageCircle, Users } from "lucide-react";
+import { MessageCircle, Users, X } from "lucide-react";
 
-const ChatHeader = ({ boardTitle, activeCount, status }) => {
+const ChatHeader = ({
+  boardTitle,
+  activeCount,
+  status,
+  onClose,
+  closeButtonRef,
+}) => {
   const connectionLabel =
     status === "connected"
       ? "Connected"
       : status === "connecting"
         ? "Connecting"
         : status === "error"
-          ? "Authentication failed"
+          ? "Connection error"
           : "Disconnected";
 
   return (
@@ -38,6 +44,15 @@ const ChatHeader = ({ boardTitle, activeCount, status }) => {
         <span className="hidden sm:inline">{connectionLabel}</span>
         <Users className="ml-1 h-3.5 w-3.5" />
         <span>{activeCount}</span>
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={onClose}
+          className="ml-1 rounded-md p-1.5 text-text-secondary transition-colors hover:bg-navy-hover hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-label="Close board chat"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
     </header>
   );

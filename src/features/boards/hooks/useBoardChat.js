@@ -17,7 +17,7 @@ const mergeMessages = (...lists) => {
   });
 };
 
-export const useBoardChat = (boardId) => {
+export const useBoardChat = (boardId, isOpen) => {
   const {
     wsStatus,
     subscribeToSocketEvent,
@@ -30,12 +30,22 @@ export const useBoardChat = (boardId) => {
   const [hasMore, setHasMore] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [sendError, setSendError] = useState("");
+  const [unreadCount, setUnreadCount] = useState(0);
   const messagesRef = useRef([]);
+  const knownMessageIdsRef = useRef(new Set());
+  const isOpenRef = useRef(isOpen);
+  const currentUserIdRef = useRef(user?.id || user?._id);
   const generationRef = useRef(0);
   const olderRequestRef = useRef(false);
   const hasMoreRef = useRef(false);
 
+  isOpenRef.current = isOpen;
+  currentUserIdRef.current = user?.id || user?._id;
+
   const updateMessages = useCallback((incoming) => {
+    incoming.forEach((message) => {
+      if (message?._id) knownMessageIdsRef.current.add(message._id);
+    });
     setMessages((current) => {
       const merged = mergeMessages(current, incoming);
       messagesRef.current = merged;
@@ -83,7 +93,16 @@ export const useBoardChat = (boardId) => {
       (event) => {
         const message = event?.message;
         if (!message || String(message.boardId) !== String(boardId)) return;
+        const isNewMessage =
+          message._id && !knownMessageIdsRef.current.has(message._id);
         updateMessages([message]);
+        if (
+          isNewMessage &&
+          !isOpenRef.current &&
+          String(message.sender?.id) !== String(currentUserIdRef.current)
+        ) {
+          setUnreadCount((count) => count + 1);
+        }
       }
     );
     const unsubscribeMessageError = subscribeToSocketEvent(
@@ -164,6 +183,8 @@ export const useBoardChat = (boardId) => {
     [accessToken, sendBoardMessage, wsStatus]
   );
 
+  const clearUnread = useCallback(() => setUnreadCount(0), []);
+
   return {
     messages,
     loading,
@@ -171,12 +192,14 @@ export const useBoardChat = (boardId) => {
     hasMore,
     historyError,
     sendError,
+    unreadCount,
     wsStatus,
     canSend: Boolean(accessToken) && wsStatus === "connected",
     currentUserId: user?.id || user?._id,
     loadOlderMessages,
     retryLatestMessages,
     sendMessage,
+    clearUnread,
     clearSendError: () => setSendError(""),
   };
 };

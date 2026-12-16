@@ -180,7 +180,7 @@ export const Board = () => {
           onOpenBoardMenu={() => setBoardMenuOpen(true)}
         />
 
-        {/* Board Canvas and board-specific chat */}
+        {/* Board Canvas */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
           <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden p-4 sm:p-6 custom-scrollbar bg-navy-bg">
             {sections.length === 0 ? (
@@ -225,13 +225,6 @@ export const Board = () => {
               </div>
             )}
           </div>
-          {boardId && (
-            <BoardChat
-              key={boardId}
-              boardId={boardId}
-              boardTitle={board?._id?.toString() === boardId ? board.title : ""}
-            />
-          )}
         </div>
 
         {/* Add Section Modal */}
@@ -309,6 +302,13 @@ export const Board = () => {
             boardTitle={
               board?._id?.toString() === boardId ? board.title : undefined
             }
+          />
+        )}
+        {boardId && (
+          <BoardChat
+            key={boardId}
+            boardId={boardId}
+            boardTitle={board?._id?.toString() === boardId ? board.title : ""}
           />
         )}
       </div>

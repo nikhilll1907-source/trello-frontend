@@ -22,7 +22,7 @@ const MessageInput = ({
   };
 
   return (
-    <div className="shrink-0 border-t border-navy-border p-3">
+    <div className="shrink-0 border-t border-navy-border p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       {error && (
         <div
           role="alert"

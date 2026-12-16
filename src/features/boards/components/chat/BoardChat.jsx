@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { useBoard } from "../../hooks/useBoard";
 import { useBoardChat } from "../../hooks/useBoardChat";
 import ChatHeader from "./ChatHeader";
@@ -7,6 +8,10 @@ import MessageInput from "./MessageInput";
 
 const BoardChat = ({ boardId, boardTitle }) => {
   const { activeUsers } = useBoard();
+  const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef(null);
+  const toggleRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const {
     messages,
     loading,
@@ -14,6 +19,7 @@ const BoardChat = ({ boardId, boardTitle }) => {
     hasMore,
     historyError,
     sendError,
+    unreadCount,
     wsStatus,
     canSend,
     currentUserId,
@@ -21,31 +27,115 @@ const BoardChat = ({ boardId, boardTitle }) => {
     retryLatestMessages,
     sendMessage,
     clearSendError,
-  } = useBoardChat(boardId);
+    clearUnread,
+  } = useBoardChat(boardId, isOpen);
+
+  useEffect(() => {
+    if (!isOpen || !window.matchMedia("(max-width: 639px)").matches) return;
+
+    const main = panelRef.current?.closest("main");
+    if (!main) return;
+
+    const previousOverflow = main.style.overflow;
+    main.style.overflow = "hidden";
+
+    return () => {
+      main.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  const toggleChat = () => {
+    if (!isOpen) clearUnread();
+    setIsOpen((open) => !open);
+  };
+
+  const closeChat = useCallback(() => {
+    setIsOpen(false);
+    toggleRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    closeButtonRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeChat();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [closeChat, isOpen]);
+
+  const panelId = `board-chat-panel-${boardId}`;
 
   return (
-    <aside className="flex h-[42%] min-h-64 w-full shrink-0 flex-col overflow-hidden bg-navy-sidebar lg:h-full lg:w-[340px] lg:border-l lg:border-navy-border">
-      <ChatHeader
-        boardTitle={boardTitle}
-        activeCount={activeUsers.length}
-        status={wsStatus}
-      />
-      <MessageList
-        messages={messages}
-        currentUserId={currentUserId}
-        loading={loading}
-        loadingOlder={loadingOlder}
-        hasMore={hasMore}
-        historyError={historyError}
-        onLoadOlder={hasMore ? loadOlderMessages : retryLatestMessages}
-      />
-      <MessageInput
-        canSend={canSend}
-        error={sendError}
-        onSend={sendMessage}
-        onClearError={clearSendError}
-      />
-    </aside>
+    <>
+      <button
+        ref={toggleRef}
+        type="button"
+        onClick={toggleChat}
+        aria-label={
+          isOpen
+            ? "Close board chat"
+            : unreadCount
+              ? `Open board chat, ${unreadCount} unread messages`
+              : "Open board chat"
+        }
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="fixed bottom-20 right-4 z-[55] flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-accent text-white shadow-xl shadow-black/40 transition duration-200 hover:scale-105 hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0E] active:scale-95"
+      >
+        <MessageCircle className="h-6 w-6" aria-hidden="true" />
+        {unreadCount > 0 && !isOpen && (
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#0B0C0E] bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
+      </button>
+
+      <section
+        ref={panelRef}
+        id={panelId}
+        role="dialog"
+        aria-label="Board chat"
+        aria-modal={
+          isOpen && window.matchMedia("(max-width: 639px)").matches
+            ? "true"
+            : undefined
+        }
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        onClick={(event) => event.stopPropagation()}
+        className={`fixed bottom-36 right-4 z-[60] flex h-[min(620px,calc(100dvh-11rem))] min-h-80 w-[min(420px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-navy-border bg-navy-card shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 ease-out max-[639px]:inset-0 max-[639px]:h-[100dvh] max-[639px]:min-h-0 max-[639px]:w-full max-[639px]:rounded-none ${
+          isOpen
+            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none translate-y-3 scale-[0.98] opacity-0"
+        }`}
+      >
+        <ChatHeader
+          boardTitle={boardTitle}
+          activeCount={activeUsers.length}
+          status={wsStatus}
+          onClose={closeChat}
+          closeButtonRef={closeButtonRef}
+        />
+        <MessageList
+          messages={messages}
+          currentUserId={currentUserId}
+          loading={loading}
+          loadingOlder={loadingOlder}
+          hasMore={hasMore}
+          historyError={historyError}
+          onLoadOlder={hasMore ? loadOlderMessages : retryLatestMessages}
+        />
+        <MessageInput
+          canSend={canSend}
+          error={sendError}
+          onSend={sendMessage}
+          onClearError={clearSendError}
+        />
+      </section>
+    </>
   );
 };
 
