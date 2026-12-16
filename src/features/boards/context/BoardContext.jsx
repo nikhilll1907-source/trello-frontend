@@ -88,12 +88,6 @@ export const BoardProvider = ({ children }) => {
         setWsStatus("connecting");
         const ws = createBoardWebSocket();
         wsRef.current = ws;
-        socketEventSubscriptionsRef.current.forEach((subscription) => {
-          subscription.unsubscribe = ws.subscribe(
-            subscription.type,
-            subscription.listener
-          );
-        });
 
         const currentUserId = user?.id || user?._id;
 
@@ -207,6 +201,13 @@ export const BoardProvider = ({ children }) => {
               setWsStatus("disconnected");
             },
           },
+        });
+
+        socketEventSubscriptionsRef.current.forEach((subscription) => {
+          subscription.unsubscribe = ws.subscribe(
+            subscription.type,
+            subscription.listener
+          );
         });
       } catch (err) {
         console.warn("Failed to connect WebSocket:", err);
