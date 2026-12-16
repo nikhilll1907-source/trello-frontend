@@ -1,0 +1,46 @@
+import React from "react";
+import { MessageCircle, Users } from "lucide-react";
+
+const ChatHeader = ({ boardTitle, activeCount, status }) => {
+  const connectionLabel =
+    status === "connected"
+      ? "Connected"
+      : status === "connecting"
+        ? "Connecting"
+        : status === "error"
+          ? "Authentication failed"
+          : "Disconnected";
+
+  return (
+    <header className="flex items-center justify-between border-b border-navy-border px-4 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-accent">
+          <MessageCircle className="h-4 w-4" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="truncate text-sm font-bold text-text-main">Board chat</h2>
+          <p className="truncate text-[11px] text-text-secondary">
+            {boardTitle || "Board conversation"}
+          </p>
+        </div>
+      </div>
+      <div className="ml-2 flex shrink-0 items-center gap-2 text-[11px] text-text-secondary">
+        <span
+          className={`h-2 w-2 rounded-full ${
+            status === "connected"
+              ? "bg-emerald-400"
+              : status === "connecting"
+                ? "animate-pulse bg-amber-400"
+                : "bg-slate-500"
+          }`}
+          aria-hidden="true"
+        />
+        <span className="hidden sm:inline">{connectionLabel}</span>
+        <Users className="ml-1 h-3.5 w-3.5" />
+        <span>{activeCount}</span>
+      </div>
+    </header>
+  );
+};
+
+export default ChatHeader;

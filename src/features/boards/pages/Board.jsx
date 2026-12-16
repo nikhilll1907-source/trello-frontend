@@ -8,6 +8,7 @@ import IssueDetailModal from "../components/IssueDetailModal";
 import ActiveUsersModal from "../components/ActiveUsersModal";
 import BoardMenu from "../components/BoardMenu";
 import BoardAssistant from "../../ai/components/BoardAssistant";
+import BoardChat from "../components/chat/BoardChat";
 import Modal from "../../../ui/Modal";
 import Input from "../../../ui/Input";
 import Button from "../../../ui/Button";
@@ -179,49 +180,57 @@ export const Board = () => {
           onOpenBoardMenu={() => setBoardMenuOpen(true)}
         />
 
-        {/* Board Canvas (Horizontally Scrollable) */}
-        <div className="flex-1 overflow-x-auto overflow-y-hidden p-4 sm:p-6 custom-scrollbar bg-navy-bg">
-          {sections.length === 0 ? (
-            <div className="h-full flex items-center justify-center">
-              <EmptyState
-                icon={Layers}
-                title="No sections yet"
-                description={
-                  isAdmin
-                    ? "Add sections like 'TODO', 'IN PROGRESS', and 'DONE' to start organizing issues."
-                    : "This board doesn't have any sections yet. Ask an admin to create sections."
-                }
-                actionLabel={isAdmin ? "Add First Section" : undefined}
-                onAction={isAdmin ? () => setAddSectionModalOpen(true) : undefined}
-                className="max-w-md"
-              />
-            </div>
-          ) : (
-            <div className="flex items-start gap-5 h-full pb-4">
-              {sections.map((section) => (
-                <Section
-                  key={section._id}
-                  section={section}
-                  issues={issuesBySection[section._id] || []}
-                  isAdmin={isAdmin}
-                  onAddIssueClick={handleOpenAddIssue}
-                  onIssueClick={handleIssueClick}
+        {/* Board Canvas and board-specific chat */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+          <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-hidden p-4 sm:p-6 custom-scrollbar bg-navy-bg">
+            {sections.length === 0 ? (
+              <div className="h-full flex items-center justify-center">
+                <EmptyState
+                  icon={Layers}
+                  title="No sections yet"
+                  description={
+                    isAdmin
+                      ? "Add sections like 'TODO', 'IN PROGRESS', and 'DONE' to start organizing issues."
+                      : "This board doesn't have any sections yet. Ask an admin to create sections."
+                  }
+                  actionLabel={isAdmin ? "Add First Section" : undefined}
+                  onAction={isAdmin ? () => setAddSectionModalOpen(true) : undefined}
+                  className="max-w-md"
                 />
-              ))}
+              </div>
+            ) : (
+              <div className="flex items-start gap-5 h-full pb-4">
+                {sections.map((section) => (
+                  <Section
+                    key={section._id}
+                    section={section}
+                    issues={issuesBySection[section._id] || []}
+                    isAdmin={isAdmin}
+                    onAddIssueClick={handleOpenAddIssue}
+                    onIssueClick={handleIssueClick}
+                  />
+                ))}
 
-              {/* Add Section Quick Button at the end of columns (Admin only) */}
-              {isAdmin && (
-                <div className="w-80 shrink-0">
-                  <button
-                    onClick={() => setAddSectionModalOpen(true)}
-                     className="w-full py-3 px-4 bg-navy-card/60 hover:bg-navy-elevated border border-dashed border-navy-border rounded-lg text-sm font-semibold text-text-secondary hover:text-text-main flex items-center justify-center gap-2 transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add another section</span>
-                  </button>
-                </div>
-              )}
-            </div>
+                {isAdmin && (
+                  <div className="w-80 shrink-0">
+                    <button
+                      onClick={() => setAddSectionModalOpen(true)}
+                      className="w-full py-3 px-4 bg-navy-card/60 hover:bg-navy-elevated border border-dashed border-navy-border rounded-lg text-sm font-semibold text-text-secondary hover:text-text-main flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add another section</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          {boardId && (
+            <BoardChat
+              key={boardId}
+              boardId={boardId}
+              boardTitle={board?._id?.toString() === boardId ? board.title : ""}
+            />
           )}
         </div>
 

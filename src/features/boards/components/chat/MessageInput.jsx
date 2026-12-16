@@ -1,0 +1,83 @@
+import React, { useState } from "react";
+import { Send } from "lucide-react";
+
+const MAX_LENGTH = 5000;
+
+const MessageInput = ({
+  canSend,
+  error,
+  onSend,
+  onClearError,
+}) => {
+  const [content, setContent] = useState("");
+  const trimmedContent = content.trim();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!trimmedContent || trimmedContent.length > MAX_LENGTH || !canSend) return;
+
+    if (onSend(trimmedContent)) {
+      setContent("");
+    }
+  };
+
+  return (
+    <div className="shrink-0 border-t border-navy-border p-3">
+      {error && (
+        <div
+          role="alert"
+          className="mb-2 flex items-start justify-between gap-3 rounded-md border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-red-300"
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={onClearError}
+            className="shrink-0 text-red-200 hover:text-white"
+            aria-label="Dismiss message error"
+          >
+            ×
+          </button>
+        </div>
+      )}
+      <form onSubmit={handleSubmit} className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="board-chat-message" className="sr-only">
+            Write a message
+          </label>
+          <textarea
+            id="board-chat-message"
+            rows={2}
+            maxLength={MAX_LENGTH}
+            value={content}
+            onChange={(event) => {
+              setContent(event.target.value);
+              if (error) onClearError();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder={canSend ? "Message the board…" : "Chat disconnected"}
+            disabled={!canSend}
+            className="input-dark min-h-[58px] resize-none"
+          />
+          <p className="mt-1 text-right text-[10px] text-text-secondary">
+            {content.length}/{MAX_LENGTH} · Enter to send
+          </p>
+        </div>
+        <button
+          type="submit"
+          disabled={!canSend || !trimmedContent || content.length > MAX_LENGTH}
+          className="mb-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Send message"
+        >
+          <Send className="h-4 w-4" />
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default MessageInput;

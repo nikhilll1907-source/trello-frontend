@@ -24,6 +24,8 @@ export const BoardProvider = ({ children }) => {
   const [showActiveUsersModal, setShowActiveUsersModal] = useState(false);
 
   const wsRef = useRef(null);
+  const socketEventSubscriptionsRef = useRef(new Map());
+  const socketEventSubscriptionIdRef = useRef(0);
   const requestIdRef = useRef(0);
   const [toasts, setToasts] = useState([]);
   const recentJoinToastsRef = useRef({});
@@ -57,6 +59,25 @@ export const BoardProvider = ({ children }) => {
     setWsStatus("idle");
   }, []);
 
+  const subscribeToSocketEvent = useCallback((type, listener) => {
+    const subscriptionId = ++socketEventSubscriptionIdRef.current;
+    const subscription = { type, listener, unsubscribe: null };
+    socketEventSubscriptionsRef.current.set(subscriptionId, subscription);
+    if (wsRef.current) {
+      subscription.unsubscribe = wsRef.current.subscribe(type, listener);
+    }
+
+    return () => {
+      subscription.unsubscribe?.();
+      socketEventSubscriptionsRef.current.delete(subscriptionId);
+    };
+  }, []);
+
+  const sendBoardMessage = useCallback((content) => {
+    if (!wsRef.current) return false;
+    return wsRef.current.sendMessage(content);
+  }, []);
+
   // Background non-blocking WebSocket connection
   const connectWebSocket = useCallback(
     (boardId, reqId) => {
@@ -67,6 +88,12 @@ export const BoardProvider = ({ children }) => {
         setWsStatus("connecting");
         const ws = createBoardWebSocket();
         wsRef.current = ws;
+        socketEventSubscriptionsRef.current.forEach((subscription) => {
+          subscription.unsubscribe = ws.subscribe(
+            subscription.type,
+            subscription.listener
+          );
+        });
 
         const currentUserId = user?.id || user?._id;
 
@@ -75,17 +102,21 @@ export const BoardProvider = ({ children }) => {
           boardId: boardId,
           callbacks: {
             onAuthSuccess: () => {
+              if (wsRef.current !== ws) return;
               // Authenticated, will receive ACTIVE_USERS next
             },
             onAuthError: (err) => {
+              if (wsRef.current !== ws) return;
               console.warn("WebSocket auth error:", err);
               setWsStatus("error");
             },
             onActiveUsers: (users) => {
+              if (wsRef.current !== ws) return;
               setWsStatus("connected");
               setActiveUsers(deduplicateUsers(users));
             },
             onUserJoined: (joinedUser) => {
+              if (wsRef.current !== ws) return;
               const joinedId = joinedUser?.id || joinedUser?._id;
               if (!joinedId) return;
 
@@ -128,6 +159,7 @@ export const BoardProvider = ({ children }) => {
               }, 3500);
             },
             onUserLeft: (leftUser) => {
+              if (wsRef.current !== ws) return;
               const leftId = leftUser?.id || leftUser?._id;
               if (!leftId) return;
 
@@ -166,10 +198,12 @@ export const BoardProvider = ({ children }) => {
               }, 3500);
             },
             onError: (err) => {
+              if (wsRef.current !== ws) return;
               console.warn("WebSocket error:", err);
               setWsStatus("error");
             },
             onClose: () => {
+              if (wsRef.current !== ws) return;
               setWsStatus("disconnected");
             },
           },
@@ -435,6 +469,8 @@ export const BoardProvider = ({ children }) => {
     toasts,
     removeToast,
     cleanupWebSocket,
+    subscribeToSocketEvent,
+    sendBoardMessage,
     loadBoard,
     refreshBoardData,
     addSection,
